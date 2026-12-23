@@ -3,6 +3,7 @@
 use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 use Outl1ne\MenuBuilder\MenuBuilder;
 
 if (!function_exists('nova_get_menus')) {
@@ -70,6 +71,14 @@ if (!function_exists('nova_menu_builder_create_file_object')) {
      */
     function nova_menu_builder_create_file_object_from_base64($base64File, $name)
     {
+        // The original file name is kept, so never let through anything but an image extension
+        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp', 'ico', 'svg'];
+        $extension = is_string($name) ? strtolower(pathinfo($name, PATHINFO_EXTENSION)) : '';
+
+        if (!is_string($base64File) || !in_array($extension, $allowedExtensions, true)) {
+            throw ValidationException::withMessages(['file' => 'Only image files are allowed.']);
+        }
+
         // Get file data base64 string
         $fileData = base64_decode(Arr::last(explode(',', $base64File)));
 
