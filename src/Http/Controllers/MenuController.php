@@ -360,6 +360,8 @@ class MenuController extends Controller
         if ($order !== null) $data['order'] = $order;
         if ($order !== null) $data['sort_order'] = $order;
         $data['locale'] = $menuItem->locale;
+        // getAttributes() returns raw JSON, use the cast value so it is not encoded twice
+        $data['data'] = $menuItem->data;
 
         // Save the long way instead of ::create() to trigger observer(s)
         $menuItemClass = MenuBuilder::getMenuItemClass();
